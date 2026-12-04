@@ -1,6 +1,6 @@
 # Build context is the repository root, e.g.:
 #   docker build -f demo/Dockerfile -t ajax-datatable-demo .
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
