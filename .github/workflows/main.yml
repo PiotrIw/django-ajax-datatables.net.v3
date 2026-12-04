@@ -26,7 +26,7 @@ jobs:
         DJANGO_VERSION: [ '5.2.*' ]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # The tests container runs as root and chowns its host-visible output
       # back to $DOCKER_UID:$DOCKER_GID (see docker-compose.yml); without this
@@ -57,6 +57,6 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run flake8 via docker compose
         run: docker compose run --rm lint
