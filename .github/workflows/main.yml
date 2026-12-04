@@ -77,11 +77,11 @@ jobs:
             echo "::error::Could not parse the PYTHON_VERSION matrix or the python images; update this check."
             exit 1
           fi
-          echo "Tests matrix: $(echo $matrix)"
-          echo "Docker images: $(echo $used)"
+          echo "Tests matrix: ${matrix//$'\n'/ }"
+          echo "Docker images: ${used//$'\n'/ }"
           missing=$(comm -13 <(echo "$matrix") <(echo "$used"))
           if [ -n "$missing" ]; then
-            echo "::error::Python $(echo $missing) used in Docker images but not in the tests matrix; add it to PYTHON_VERSION in .github/workflows/main.yml."
+            echo "::error::Python ${missing//$'\n'/ } used in Docker images but not in the tests matrix; add it to PYTHON_VERSION in .github/workflows/main.yml."
             exit 1
           fi
 
