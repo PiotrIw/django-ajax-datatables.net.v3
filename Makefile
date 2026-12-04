@@ -1,4 +1,4 @@
-.PHONY: test lint build demo stop clean
+.PHONY: test lint build demo stop clean release
 
 # Containers run as root; passed through so tests/build chown their host-visible
 # output (dist/, build/, egg-info, throwaway test migrations) back to this user
@@ -28,3 +28,9 @@ stop:
 clean:
 	rm -rf build dist *.egg-info
 	find . -name '__pycache__' -not -path './node_modules/*' -exec rm -rf {} +
+
+# Check that main is ready, then push the v<__version__> tag; the tag push
+# triggers .github/workflows/release.yml, which builds the package and creates
+# the GitHub release. See scripts/release.sh.
+release:
+	./scripts/release.sh
