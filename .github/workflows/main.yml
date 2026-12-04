@@ -54,6 +54,32 @@ jobs:
           files: tests/coverage.xml
           fail_ci_if_error: false
 
+  # Renovate bumps the python:X.Y images below and automerges non-major
+  # updates once CI is green. This fails the run if an image uses a Python
+  # version the tests matrix doesn't cover, so such a bump waits for a
+  # human to extend the matrix first.
+  python-version-coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check Docker Python versions are in the tests matrix
+        run: |
+          matrix=$(sed -n "s/^ *PYTHON_VERSION: *\[\(.*\)\]/\1/p" .github/workflows/main.yml \
+            | tr -d " '\"" | tr ',' '\n' | sort -u)
+          used=$(grep -hoE 'python:(\$\{PYTHON_VERSION:-)?[0-9]+\.[0-9]+' docker-compose.yml demo/Dockerfile \
+            | grep -oE '[0-9]+\.[0-9]+$' | sort -u)
+          if [ -z "$matrix" ] || [ -z "$used" ]; then
+            echo "::error::Could not parse the PYTHON_VERSION matrix or the python images; update this check."
+            exit 1
+          fi
+          echo "Tests matrix: $(echo $matrix)"
+          echo "Docker images: $(echo $used)"
+          missing=$(comm -13 <(echo "$matrix") <(echo "$used"))
+          if [ -n "$missing" ]; then
+            echo "::error::Python $(echo $missing) used in Docker images but not in the tests matrix; add it to PYTHON_VERSION in .github/workflows/main.yml."
+            exit 1
+          fi
+
   lint:
     runs-on: ubuntu-latest
     steps:
