@@ -41,14 +41,14 @@ services:
              exit $$rc"
 
   lint:
-    image: python:3.12-slim
+    image: python:3.15-slim
     working_dir: /app
     volumes:
       - .:/app
     command: sh -c "pip install -q flake8 && flake8"
 
   build:
-    image: python:3.12-slim
+    image: python:3.15-slim
     working_dir: /app
     volumes:
       - .:/app
