@@ -26,7 +26,7 @@ This package is a fork of `morlandi/django-ajax-datatable
 - The Python-side server API (``AjaxDatatableView``, ``column_defs``, settings, ...)
   is **unchanged** - the wire protocol between DataTables and the server was already
   stable across DataTables 1.x/2.x/3.x. Only client-side JS call sites need updating.
-- Version numbering restarts at ``1.0.0``; Python floor is 3.10, Django floor is 5.2.
+- Version numbering restarts at ``1.0.0``; Python floor is 3.10 (3.11 since v1.2.0), Django floor is 5.2.
 - The two example apps (``example/``, ``example_minimal/``) were merged into a
   single, dockerized ``demo/`` app.
 

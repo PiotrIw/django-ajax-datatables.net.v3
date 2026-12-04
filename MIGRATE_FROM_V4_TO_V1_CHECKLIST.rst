@@ -28,7 +28,7 @@ release) to this package.
 
        pip install git+https://github.com/PiotrIw/django-ajax-datatables-net-v3.git
 
-2. Raise your Python/Django versions if needed: this package requires **Python >= 3.10**
+2. Raise your Python/Django versions if needed: this package requires **Python >= 3.11**
    and **Django >= 5.2**.
 
 3. Swap your jQuery + Bootstrap + DataTables 1.x/2.x script/link tags for DataTables v3's

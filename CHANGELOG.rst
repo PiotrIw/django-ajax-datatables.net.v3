@@ -3,6 +3,12 @@
 History
 =======
 
+v1.2.0
+------
+* Dropped Python 3.10 support (end of life since October 2026); `requires-python`
+  is now `>=3.11`
+* Added Python 3.14 to the CI test matrix and the package classifiers
+
 v1.1.0
 ------
 * Added an opt-in `a11y_mode` flag to `AjaxDatatableViewUtils.initialize_table()`'s
