@@ -3,6 +3,11 @@
 History
 =======
 
+v1.3.0
+------
+* Added Python 3.15 support: tested in CI and listed in the package classifiers
+* Demo app: DataTables updated from 3.1.1 to 3.1.6
+
 v1.2.0
 ------
 * Dropped Python 3.10 support (end of life since October 2026); `requires-python`
