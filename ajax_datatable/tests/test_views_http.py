@@ -4,11 +4,12 @@ Exercises AjaxDatatableView through an actual HTTP request/response cycle
 rest of the suite never does: every other test module instantiates the view
 and calls its helper methods directly, bypassing dispatch() entirely.
 """
+import contextlib
 import json
 import os
 import tempfile
 
-from unittest import TestCase, mock
+from unittest import TestCase
 
 import factory
 import factory.random
@@ -26,6 +27,27 @@ class _StubAdminSite:
     """
     def __init__(self, registry=None):
         self._registry = registry or {}
+
+
+@contextlib.contextmanager
+def _stub_admin_site(registry=None):
+    """
+    Temporarily replace django.contrib.admin.site with a _StubAdminSite.
+
+    Not done with mock.patch('django.contrib.admin.site', ...): since Python
+    3.15, patch() calls isinstance() on the attribute it replaces (to detect
+    PEP 810 lazy imports), and admin.site is a Django LazyObject whose
+    __class__ lookup builds the real AdminSite - which fails here, because
+    django.contrib.admin isn't installed. Reading the original straight out of
+    the module __dict__ never evaluates it.
+    """
+    from django.contrib import admin
+    original = admin.__dict__['site']
+    admin.site = _StubAdminSite(registry)
+    try:
+        yield
+    finally:
+        admin.site = original
 
 
 User = get_user_model()
@@ -233,7 +255,7 @@ class ViewHttpTestCase(TestCase):
                 'APP_DIRS': True,
             }]
             with override_settings(TEMPLATES=templates_setting), \
-                    mock.patch('django.contrib.admin.site', _StubAdminSite()):
+                    _stub_admin_site():
                 response = self._get(HttpUserView, {'action': 'details', 'pk': str(user.pk)})
 
         self.assertEqual(response.status_code, 200)
@@ -351,9 +373,9 @@ class ViewHttpTestCase(TestCase):
 
     def test_get_model_admin(self):
         view = HttpUserView()
-        with mock.patch('django.contrib.admin.site', _StubAdminSite()):
+        with _stub_admin_site():
             self.assertIsNone(view.get_model_admin())
 
         fake_model_admin = object()
-        with mock.patch('django.contrib.admin.site', _StubAdminSite({User: fake_model_admin})):
+        with _stub_admin_site({User: fake_model_admin}):
             self.assertIs(view.get_model_admin(), fake_model_admin)
