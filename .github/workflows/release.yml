@@ -1,0 +1,65 @@
+name: Release
+
+# Triggered by `make release` (scripts/release.sh), which checks that main is
+# ready and pushes the v<__version__> tag.
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      # Create the release and upload its assets.
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the tag matches __version__
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(sed -n "s/^__version__ = ['\"]\([^'\"]*\)['\"]$/\1/p" ajax_datatable/__init__.py)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match __version__ '$version' in ajax_datatable/__init__.py"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      # Same build as `make build` locally.
+      - name: Build sdist and wheel via docker compose
+        run: |
+          DOCKER_UID=$(id -u) DOCKER_GID=$(id -g) docker compose run --rm build
+
+      - name: Check the built files
+        run: |
+          ls -l dist
+          set -- dist/*
+          test "$#" -eq 2
+          test -f "dist/django_ajax_datatables_net_v3-$VERSION-py3-none-any.whl"
+          test -f "dist/django_ajax_datatables_net_v3-$VERSION.tar.gz"
+
+      - name: Extract release notes from CHANGELOG.rst
+        run: |
+          awk -v tag="v$VERSION" '
+            $0 == tag { found = 1; getline; next }
+            found && /^v[0-9]+\.[0-9]+\.[0-9]+$/ { exit }
+            found { print }
+          ' CHANGELOG.rst > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::CHANGELOG.rst has no v$VERSION section"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/notes.md"
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" --verify-tag --title "$TAG" \
+            --notes-file "$RUNNER_TEMP/notes.md" dist/*
